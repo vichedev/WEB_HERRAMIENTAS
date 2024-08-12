@@ -1,0 +1,255 @@
+---
+// Componente de galeria
+---
+
+<div class="main-content" id="Galery">
+  <div class="section">
+    <h2>Galeria de Herramientas</h2>
+    <div class="product-grid">
+      <div class="product-card">
+        <img src="/public/img/herramientas/ipv6.png" alt="Product 1" />
+        <div class="info">
+          <h3>Generador de IPV6</h3>
+          <p>Genera Ipv6 Ramdon</p>
+          <div class="price">Pruebalo ya!</div>
+        </div>
+        <div class="price-badge">Nuevo</div>
+      </div>
+      <div class="product-card">
+        <img src="/public/img/herramientas/ipgeo.png" alt="Product 2" />
+        <div class="info">
+          <h3>Localizador de Ip</h3>
+          <p>Mapa de Ips</p>
+          <div class="price">Pruebalo ya!</div>
+        </div>
+      </div>
+      <div class="product-card">
+        <img src="/public/img/herramientas/scanip.png" alt="Product 3" />
+        <div class="info">
+          <h3>Escanes de ips</h3>
+          <p>Escanea puertos de ip</p>
+          <div class="price">Pruebalo ya!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Destacados</h2>
+    <div class="product-grid">
+      <div class="product-card">
+        <img src="/public/img/herramientas/scanip.png" alt="Promotion 1" />
+        <div class="info">
+          <h3>Destacado 1</h3>
+          <p>Destacado 1.</p>
+          <div class="price">$Acceder</div>
+        </div>
+        <div class="price-badge">Special</div>
+      </div>
+      <div class="product-card">
+        <img src="/public/img/herramientas/ipgeo.png" alt="Promotion 2" />
+        <div class="info">
+          <h3>Destacado 2</h3>
+          <p>Destacado 2</p>
+          <div class="price">Acceder</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* contenedor */
+  .main-content {
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  /* seccion */
+  .section {
+    margin-bottom: 40px;
+  }
+
+  .section h2 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 700;
+    color: #282c34;
+  }
+
+  .product-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+  }
+
+  .product-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    flex: 1 1 calc(33.333% - 20px);
+    /* 3 items per row with space between */
+    margin-bottom: 20px;
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+    position: relative;
+  }
+
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .product-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  .product-card .info {
+    padding: 15px;
+  }
+
+  .product-card h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .product-card p {
+    font-size: 16px;
+    color: #666;
+  }
+
+  .product-card .price {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 10px;
+    color: #ff5722;
+  }
+
+  .price-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #ff5722;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Responsive styles */
+  @media (max-width: 768px) {
+    .product-card {
+      flex: 1 1 calc(50% - 20px); /* 2 items per row on tablets */
+    }
+  }
+
+  @media (max-width: 480px) {
+    .product-card {
+      flex: 1 1 100%; /* 1 item per row on mobile */
+    }
+  }
+
+  .customer-testimonials,
+  .featured-collections,
+  .blog-section,
+  .contact-section,
+  .faq-section {
+    padding: 40px 20px;
+  }
+
+  .customer-testimonials h2,
+  .featured-collections h2,
+  .blog-section h2,
+  .contact-section h2,
+  .faq-section h2 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 700;
+    color: #282c34;
+  }
+
+  .testimonials-container,
+  .collections-grid,
+  .blog-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+  }
+
+  .testimonial-card,
+  .collection-card,
+  .blog-post {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    flex: 1 1 calc(33.333% - 20px); /* 3 items per row */
+  }
+
+  .testimonial-card p,
+  .collection-card h3,
+  .blog-post h3 {
+    font-size: 16px;
+    color: #666;
+  }
+
+  @media (max-width: 768px) {
+    .testimonial-card,
+    .collection-card,
+    .blog-post {
+      flex: 1 1 calc(50% - 20px); /* 2 items per row on tablets */
+    }
+  }
+
+  @media (max-width: 480px) {
+    .testimonial-card,
+    .collection-card,
+    .blog-post {
+      flex: 1 1 100%; /* 1 item per row on mobile */
+    }
+  }
+
+  .contact-section form {
+    max-width: 100%;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .contact-section button {
+    background-color: #ff5722;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+  }
+
+  .contact-section button:hover {
+    background-color: #e64a19;
+  }
+
+  .faq-item {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    padding: 15px;
+  }
+</style>
