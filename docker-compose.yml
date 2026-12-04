@@ -1,0 +1,50 @@
+# MAAT-TOOLS — despliegue con Docker.
+# Instalar / actualizar con: ./install.sh
+# La configuración se lee del archivo .env (lo genera install.sh; ver .env.example).
+name: web-herramientas
+
+services:
+  api:
+    build:
+      context: ./backend
+    image: maat-tools-api:latest
+    container_name: HERRAMIENTA_TOOLS_MAAT_API
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env (ejecuta ./install.sh)}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      # El administrador se crea con install.sh (no se guarda la contraseña en .env)
+      ADMIN_AUTO_CREATE: "false"
+      # Nº de proxies delante de la API: 1 = solo el nginx de este stack,
+      # 2 = además hay otro proxy delante (Nginx Proxy Manager, Traefik, Cloudflare…)
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      CORS_ORIGIN: ${PUBLIC_URL:-http://localhost:8007}
+      DB_PATH: data/maat.sqlite
+      SEED_ON_BOOT: "true"
+    volumes:
+      - maat_data:/app/data
+      - maat_uploads:/app/uploads
+    networks:
+      - maat
+
+  web:
+    build:
+      context: ./frontend
+    image: maat-tools-web:latest
+    container_name: HERRAMIENTA_TOOLS_MAAT
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8007}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - maat
+
+volumes:
+  maat_data:
+  maat_uploads:
+
+networks:
+  maat:

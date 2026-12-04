@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="MAAT-TOOLS: herramientas online gratuitas de redes, seguridad y desarrollo. Sin instalar nada." />
+    <meta name="keywords" content="herramientas de red, ipv6, dns, subred, escáner de puertos, geolocalización ip, generador de contraseñas, base64, json, uuid, hash" />
+    <meta name="application-name" content="MAAT-TOOLS" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MAAT-TOOLS" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="MAAT-TOOLS · Herramientas de redes y desarrollo" />
+    <meta property="og:description" content="Herramientas online gratuitas de redes, seguridad y desarrollo. Sin instalar nada." />
+    <meta property="og:image" content="/img/Hero.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b0d12" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <title>MAAT-TOOLS · Herramientas de redes y desarrollo</title>
+    <script>
+      try {
+        const t = localStorage.getItem('maat_theme');
+        if (t === 'light') document.documentElement.classList.remove('dark');
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
