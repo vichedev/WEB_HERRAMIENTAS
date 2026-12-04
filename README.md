@@ -25,11 +25,17 @@ herramientas de ejemplo y el usuario administrador definido en `backend/.env`
 
 ## Añadir herramientas
 
-- **Herramienta externa** (enlace a un servicio de terceros): desde el panel admin → Herramientas → Nueva → tipo *Externa*. No requiere código.
-- **Herramienta interna** (interactiva, dentro de la web):
+**Lo habitual — herramienta de tipo *Enlace*** (sin código): panel admin → Herramientas → Nueva.
+Rellena nombre, descripción, categoría, icono o imagen y el **enlace (URL)** de la herramienta.
+En la web, al hacer clic en su tarjeta (o elegirla en el buscador Ctrl+K) el visitante va
+directamente a esa URL en una pestaña nueva; si alguien abre `/herramienta/<slug>`, se le
+redirige automáticamente. Las visitas se cuentan igualmente.
+
+**Avanzado — herramienta *Integrada*** (se ejecuta dentro de la web):
+
   1. Crea el componente en `frontend/src/tools/<clave>/<Nombre>.jsx` (recibe la prop `tool`).
   2. Regístralo en [`frontend/src/tools/registry.js`](frontend/src/tools/registry.js).
-  3. En el panel admin crea la herramienta con tipo *Interna* y selecciona esa clave.
+  3. En el panel admin crea la herramienta con tipo *Integrada* y selecciona esa clave.
 
 Las categorías también se gestionan desde el panel (icono, color, orden, visibilidad).
 

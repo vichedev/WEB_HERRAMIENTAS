@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { ArrowDown, ArrowRight, ArrowUp, CornerDownLeft, House, LayoutGrid, Search, SearchX, X } from 'lucide-react'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/cn'
+import { openExternalTool } from '@/lib/toolLink'
 import { Spinner } from '@/components/ui/Spinner'
 import Icon from '@/components/ui/Icon'
 import { asList, safeColor, tint, useCategories } from './helpers'
@@ -124,7 +125,7 @@ function CommandPalette({ initialQuery, onClose }) {
       for (const [label, tools] of byCat) {
         groups.push({
           label,
-          items: tools.map((t) => ({ id: `t-${t.id ?? t.slug}`, kind: 'tool', label: t.name, sub: t.shortDescription, icon: t.icon, color: t.category?.color, meta: t.category?.name, to: `/herramienta/${t.slug}` })),
+          items: tools.map((t) => ({ id: `t-${t.id ?? t.slug}`, kind: 'tool', label: t.name, sub: t.shortDescription, icon: t.icon, color: t.category?.color, meta: t.category?.name, to: `/herramienta/${t.slug}`, tool: t })),
         })
       }
       const ql = q.toLowerCase()
@@ -135,7 +136,7 @@ function CommandPalette({ initialQuery, onClose }) {
       groups.push({ label: 'Acciones', items: [{ id: 'all-results', kind: 'action', label: `Ver todos los resultados para “${q}”`, lucide: LayoutGrid, to: `/herramientas?search=${encodeURIComponent(q)}` }] })
     } else {
       if (res.tools.length) {
-        groups.push({ label: 'Destacadas', items: res.tools.map((t) => ({ id: `t-${t.id ?? t.slug}`, kind: 'tool', label: t.name, sub: t.shortDescription, icon: t.icon, color: t.category?.color, meta: t.category?.name, to: `/herramienta/${t.slug}` })) })
+        groups.push({ label: 'Destacadas', items: res.tools.map((t) => ({ id: `t-${t.id ?? t.slug}`, kind: 'tool', label: t.name, sub: t.shortDescription, icon: t.icon, color: t.category?.color, meta: t.category?.name, to: `/herramienta/${t.slug}`, tool: t })) })
       }
       if (cats.length) {
         groups.push({ label: 'Categorías', items: cats.slice(0, 6).map((c) => ({ id: `c-${c.id ?? c.slug}`, kind: 'category', label: c.name, sub: c.description, icon: c.icon, color: c.color, meta: `${c.toolCount ?? 0}`, to: `/categoria/${c.slug}` })) })
@@ -162,6 +163,8 @@ function CommandPalette({ initialQuery, onClose }) {
   const go = (item) => {
     if (!item) return
     onClose()
+    // Herramientas de tipo enlace: se abre su URL directamente
+    if (item.tool && openExternalTool(item.tool)) return
     navigate(item.to)
   }
 

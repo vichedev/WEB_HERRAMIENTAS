@@ -44,7 +44,7 @@ function toForm(tool) {
     shortDescription: tool?.shortDescription ?? '',
     description: tool?.description ?? '',
     categoryId: tool?.categoryId ?? tool?.category?.id ?? '',
-    type: tool?.type ?? 'internal',
+    type: tool?.type ?? 'external',
     componentKey: tool?.componentKey ?? '',
     externalUrl: tool?.externalUrl ?? '',
     icon: tool?.icon ?? 'wrench',
@@ -328,8 +328,8 @@ function ToolForm({ initial, categories, isNew }) {
             <Field label="Tipo" required>
               <div role="radiogroup" aria-label="Tipo de herramienta" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-2 p-1 sm:inline-grid sm:w-80">
                 {[
-                  ['internal', 'Interna', Wrench],
-                  ['external', 'Externa', ExternalLink],
+                  ['external', 'Enlace', ExternalLink],
+                  ['internal', 'Integrada', Wrench],
                 ].map(([value, label, IconCmp]) => (
                   <button
                     key={value}
@@ -347,7 +347,7 @@ function ToolForm({ initial, categories, isNew }) {
                 ))}
               </div>
               <p className="mt-1.5 text-xs text-subtle">
-                {form.type === 'internal' ? 'Se ejecuta dentro de MAAT-TOOLS con un componente registrado en el frontend.' : 'Enlaza a una herramienta alojada en otro sitio web.'}
+                {form.type === 'internal' ? 'Avanzado: se ejecuta dentro de MAAT-TOOLS con un componente programado en el frontend.' : 'Al hacer clic en la herramienta, el visitante va directamente a esta URL (en una pestaña nueva).'}
               </p>
             </Field>
 
@@ -402,7 +402,7 @@ function ToolForm({ initial, categories, isNew }) {
                 )}
               </Field>
             ) : (
-              <Field label="URL externa" htmlFor="tool-externalUrl" required error={errors.externalUrl}>
+              <Field label="Enlace de la herramienta (URL)" htmlFor="tool-externalUrl" required error={errors.externalUrl}>
                 <div className="relative">
                   <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
                   <Input
@@ -689,7 +689,7 @@ function PreviewCard({ form, category, slug }) {
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-subtle">Tipo</dt>
-          <dd className="truncate text-muted">{form.type === 'external' ? form.externalUrl || 'Externa' : form.componentKey || 'Interna'}</dd>
+          <dd className="truncate text-muted">{form.type === 'external' ? form.externalUrl || 'Enlace' : form.componentKey || 'Integrada'}</dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-subtle">Estado</dt>

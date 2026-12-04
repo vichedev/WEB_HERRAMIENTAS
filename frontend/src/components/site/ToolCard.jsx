@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Eye } from 'lucide-react'
 import Icon from '@/components/ui/Icon'
 import Badge from '@/components/ui/Badge'
 import { cn } from '@/lib/cn'
+import { externalUrl, toolPath, trackToolView } from '@/lib/toolLink'
 import { compactNumber, safeColor, tint } from './helpers'
 
 // Cuadro de icono teñido con el color de la categoría.
@@ -39,18 +40,25 @@ export function CategoryChip({ category, className }) {
 export default function ToolCard({ tool, variant = 'default', className, style, showCategory = true }) {
   const [imgOk, setImgOk] = useState(true)
   const color = safeColor(tool.category?.color)
-  const isExternal = tool.type === 'external'
+  const href = externalUrl(tool)
+  const isExternal = Boolean(href)
   const showCover = variant === 'featured' && tool.imageUrl && imgOk
 
+  // Herramientas de tipo enlace: la tarjeta lleva directamente a la URL (pestaña nueva).
+  const Comp = isExternal ? 'a' : Link
+  const linkProps = isExternal
+    ? { href, target: '_blank', rel: 'noopener noreferrer', onClick: () => trackToolView(tool.slug) }
+    : { to: toolPath(tool) }
+
   return (
-    <Link
-      to={`/herramienta/${tool.slug}`}
+    <Comp
+      {...linkProps}
       className={cn(
         'card-glow group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface outline-none',
         className,
       )}
       style={{ '--tc': color, ...style }}
-      aria-label={`${tool.name}${isExternal ? ' (recurso externo)' : ''}: ${tool.shortDescription || ''}`}
+      aria-label={`${tool.name}${isExternal ? ' (se abre en una pestaña nueva)' : ''}: ${tool.shortDescription || ''}`}
     >
       {showCover && (
         <div className="relative aspect-[16/9] overflow-hidden border-b border-line bg-surface-2">
@@ -82,11 +90,10 @@ export default function ToolCard({ tool, variant = 'default', className, style, 
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex items-start justify-between gap-2">
               <h3 className="font-display text-[1.05rem] leading-snug font-semibold text-fg">{tool.name}</h3>
-              {isExternal ? (
-                <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-subtle transition group-hover:text-fg" aria-hidden="true" />
-              ) : (
-                tool.badge && !showCover && <Badge className="shrink-0">{tool.badge}</Badge>
-              )}
+              <span className="flex shrink-0 items-center gap-1.5">
+                {tool.badge && !showCover && <Badge className="shrink-0">{tool.badge}</Badge>}
+                {isExternal && <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-subtle transition group-hover:text-fg" aria-hidden="true" />}
+              </span>
             </div>
             {showCategory && tool.category && <CategoryChip category={tool.category} className="mt-1.5" />}
           </div>
@@ -101,12 +108,16 @@ export default function ToolCard({ tool, variant = 'default', className, style, 
             <span className="sr-only">visitas</span>
           </span>
           <span className="inline-flex items-center gap-1 font-medium text-muted transition-colors group-hover:text-fg">
-            {isExternal ? 'Abrir recurso' : 'Usar herramienta'}
-            <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+            {isExternal ? 'Abrir herramienta' : 'Usar herramienta'}
+            {isExternal ? (
+              <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+            ) : (
+              <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+            )}
           </span>
         </div>
       </div>
-    </Link>
+    </Comp>
   )
 }
 

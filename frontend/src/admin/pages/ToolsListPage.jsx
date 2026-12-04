@@ -128,8 +128,8 @@ export default function ToolsListPage() {
           </Select>
           <Select value={type} onChange={(e) => setFilter('type', e.target.value)} aria-label="Filtrar por tipo">
             <option value="">Todos los tipos</option>
-            <option value="internal">Internas</option>
-            <option value="external">Externas</option>
+            <option value="internal">Integradas</option>
+            <option value="external">Enlaces</option>
           </Select>
           <Select value={status} onChange={(e) => setFilter('status', e.target.value)} aria-label="Filtrar por estado">
             {STATUS_OPTIONS.map(([v, l]) => (
@@ -313,11 +313,11 @@ function CategoryChip({ category }) {
 function TypeBadge({ type }) {
   return type === 'external' ? (
     <Badge tone="neutral">
-      <ExternalLink className="size-3" /> Externa
+      <ExternalLink className="size-3" /> Enlace
     </Badge>
   ) : (
     <Badge tone="info">
-      <Wrench className="size-3" /> Interna
+      <Wrench className="size-3" /> Integrada
     </Badge>
   )
 }

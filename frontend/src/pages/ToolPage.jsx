@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router'
 import { ArrowRight, Check, Construction, ExternalLink, Eye, Globe, Link2, Share2, ShieldAlert, Tag } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
-import { PageLoader } from '@/components/ui/Spinner'
+import { PageLoader, Spinner } from '@/components/ui/Spinner'
 import { api } from '@/lib/api'
+import { externalUrl, trackToolView } from '@/lib/toolLink'
 import { useFetch } from '@/lib/useFetch'
 import { cn } from '@/lib/cn'
 import { getToolComponent } from '@/tools/registry'
@@ -48,20 +49,24 @@ function ShareButton({ title, text }) {
 }
 
 function ExternalPanel({ tool, color }) {
-  const url = tool.externalUrl || ''
-  const safe = /^https?:\/\//i.test(url)
+  const url = externalUrl(tool) || ''
+  const safe = Boolean(url)
   const host = hostnameOf(url)
   return (
     <div className="relative isolate overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-10">
       <div className="bg-grid mask-fade-radial absolute inset-0 -z-10 opacity-60" aria-hidden="true" />
       <div className="absolute -right-20 -top-20 -z-10 size-72 rounded-full blur-3xl" style={{ backgroundColor: tint(color, 22) }} aria-hidden="true" />
       <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-        <div className="max-w-xl">
-          <Badge tone="info"><Globe className="size-3" aria-hidden="true" /> Recurso externo</Badge>
-          <h2 className="mt-4 text-2xl font-bold">Esta herramienta vive en otro sitio</h2>
+        <div className="max-w-xl" role="status">
+          <Badge tone="info"><Globe className="size-3" aria-hidden="true" /> Enlace</Badge>
+          <h2 className="mt-4 flex items-center gap-3 text-2xl font-bold">
+            {safe && <Spinner className="size-6" />}
+            {safe ? `Redirigiendo a ${tool.name}…` : 'Enlace no disponible'}
+          </h2>
           <p className="mt-2 text-muted">
-            La hemos seleccionado porque es útil y fiable, pero está alojada por terceros. Se abrirá en una pestaña nueva;
-            revisa sus condiciones antes de introducir datos sensibles.
+            {safe
+              ? 'Te estamos llevando a la herramienta. Si no ocurre automáticamente, pulsa el botón.'
+              : 'Esta herramienta no tiene un enlace válido configurado.'}
           </p>
           {host && (
             <p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-sm text-muted">
@@ -71,9 +76,8 @@ function ExternalPanel({ tool, color }) {
           )}
         </div>
         {safe ? (
-          <Button as="a" href={url} target="_blank" rel="noopener noreferrer" size="lg" className="shrink-0">
-            Abrir {tool.name} <ExternalLink className="size-4" aria-hidden="true" />
-            <span className="sr-only">(se abre en una pestaña nueva)</span>
+          <Button as="a" href={url} rel="noopener noreferrer" size="lg" className="shrink-0">
+            Ir ahora <ExternalLink className="size-4" aria-hidden="true" />
           </Button>
         ) : (
           <p className="inline-flex items-center gap-2 text-sm text-accent-red">
@@ -191,8 +195,16 @@ export default function ToolPage() {
   useEffect(() => {
     if (!tool?.slug || viewed.current === tool.slug) return
     viewed.current = tool.slug
-    api.post(`/tools/${encodeURIComponent(tool.slug)}/view`).catch(() => {})
+    trackToolView(tool.slug)
   }, [tool?.slug])
+
+  // Herramientas de tipo enlace (p. ej. al abrir un enlace compartido): redirige a su URL
+  const redirectUrl = externalUrl(tool)
+  useEffect(() => {
+    if (!redirectUrl) return
+    const timer = setTimeout(() => window.location.replace(redirectUrl), 700)
+    return () => clearTimeout(timer)
+  }, [redirectUrl])
 
   // Relacionadas: misma categoría, sin la actual, máx. 3
   const catSlug = tool?.category?.slug
