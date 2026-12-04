@@ -56,8 +56,8 @@ chmod +x install.sh
 ./install.sh            # menú → 1) Instalar
 ```
 
-El instalador pregunta el puerto (por defecto **8007**), la URL pública, si hay otro proxy
-delante y el **correo y contraseña del administrador**. Genera `.env` con un `JWT_SECRET`
+El instalador solo pregunta el puerto (por defecto **8007**; el dominio y HTTPS se configuran en Nginx Proxy Manager)
+y el **correo y contraseña del administrador**. Genera `.env` con un `JWT_SECRET`
 aleatorio, construye las imágenes y arranca el stack `web-herramientas`:
 
 | Contenedor | Imagen | Función |

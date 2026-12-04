@@ -18,7 +18,7 @@ services:
       ADMIN_AUTO_CREATE: "false"
       # Nº de proxies delante de la API: 1 = solo el nginx de este stack,
       # 2 = además hay otro proxy delante (Nginx Proxy Manager, Traefik, Cloudflare…)
-      TRUST_PROXY: ${TRUST_PROXY:-1}
+      TRUST_PROXY: ${TRUST_PROXY:-2}
       CORS_ORIGIN: ${PUBLIC_URL:-http://localhost:8007}
       DB_PATH: data/maat.sqlite
       SEED_ON_BOOT: "true"

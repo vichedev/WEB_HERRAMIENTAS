@@ -64,14 +64,14 @@ check_requirements() {
 # ---------- .env ----------
 env_get() { [[ -f "$ENV_FILE" ]] && grep -E "^$1=" "$ENV_FILE" | tail -n1 | cut -d= -f2- || true; }
 
-write_env() { # write_env PORT URL TRUST SECRET
+write_env() { # write_env PORT TRUST SECRET
   umask 077
   cat >"$ENV_FILE" <<EOF
 # Generado por install.sh el $(date '+%Y-%m-%d %H:%M'). No subir a git.
 WEB_PORT=$1
-PUBLIC_URL=$2
-TRUST_PROXY=$3
-JWT_SECRET=$4
+# 2 = detrás de Nginx Proxy Manager (u otro proxy); 1 = acceso directo al puerto
+TRUST_PROXY=$2
+JWT_SECRET=$3
 JWT_EXPIRES_IN=7d
 EOF
   chmod 600 "$ENV_FILE"
@@ -195,41 +195,28 @@ build_and_up() {
 }
 
 show_summary() {
-  local port url
-  port=$(env_get WEB_PORT); url=$(env_get PUBLIC_URL)
+  local port
+  port=$(env_get WEB_PORT); port="${port:-$DEFAULT_PORT}"
   echo
   printf '%s%s MAAT-TOOLS está en marcha %s\n' "$C_GREEN" "$C_BOLD" "$C_RESET"
-  printf '  Web:   %s\n' "${url:-http://$(server_ip):${port:-$DEFAULT_PORT}}"
-  printf '  Panel: %s/admin\n' "${url:-http://$(server_ip):${port:-$DEFAULT_PORT}}"
+  printf '  Web:   http://%s:%s\n' "$(server_ip)" "$port"
+  printf '  Panel: http://%s:%s/admin\n' "$(server_ip)" "$port"
+  printf '  %sEn Nginx Proxy Manager apunta tu dominio a este servidor, puerto %s.%s\n' "$C_DIM" "$port" "$C_RESET"
   printf '  %sActualizar más adelante: ./install.sh update%s\n' "$C_DIM" "$C_RESET"
 }
 
 # ---------- acciones ----------
 do_install() {
   check_requirements
-  local port url trust secret reconfigure=1
+  local port trust secret
 
-  if [[ -f "$ENV_FILE" ]]; then
-    warn "Ya existe una configuración ($ENV_FILE)."
-    confirm "¿Quieres cambiar puerto / URL / proxy?" n || reconfigure=0
-  fi
-
+  # Solo se pregunta el puerto: el dominio y HTTPS se gestionan en Nginx Proxy Manager
   port=$(env_get WEB_PORT); port="${port:-$DEFAULT_PORT}"
-  url=$(env_get PUBLIC_URL)
-  trust=$(env_get TRUST_PROXY); trust="${trust:-1}"
+  port=$(ask_port "$port")
+  trust=$(env_get TRUST_PROXY); trust="${trust:-2}"
   secret=$(env_get JWT_SECRET)
-
-  if (( reconfigure )); then
-    port=$(ask_port "$port")
-    url=$(ask "URL pública (dominio o IP)" "${url:-http://$(server_ip):$port}")
-    if confirm "¿Hay otro proxy inverso delante (Nginx Proxy Manager, Traefik, Cloudflare…)?" "$([[ "$trust" == "2" ]] && echo s || echo n)"; then
-      trust=2
-    else
-      trust=1
-    fi
-  fi
   [[ -n "$secret" ]] || secret=$(gen_secret)
-  write_env "$port" "$url" "$trust" "$secret"
+  write_env "$port" "$trust" "$secret"
   ok "Configuración guardada en $ENV_FILE"
 
   local need_admin=1
@@ -354,11 +341,15 @@ do_uninstall() {
 }
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
-run_action() { "$BASH" "$SCRIPT_PATH" "$1" || err "La acción '$1' terminó con errores."; }
+run_action() {
+  # Ctrl+C corta la acción en curso (p. ej. los logs) y vuelve al menú;
+  # en el propio menú, Ctrl+C sale del script.
+  trap ':' INT
+  "$BASH" "$SCRIPT_PATH" "$1" || err "La acción '$1' se interrumpió o terminó con errores."
+  trap - INT
+}
 
 menu() {
-  # Ctrl+C detiene la acción en curso (p. ej. los logs) pero no cierra el menú
-  trap ':' INT
   while true; do
     clear 2>/dev/null || true
     banner
@@ -399,7 +390,7 @@ EOF
 
 case "${1:-menu}" in
   menu) menu ;;
-  install) banner; do_install ;;
+  install) do_install ;;
   update) do_update ;;
   admin) do_admin ;;
   status) do_status ;;
